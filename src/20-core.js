@@ -23,9 +23,10 @@ function rate(key, correct) {
   store.set('progress', PROG); updateStars();
 }
 const starsOf = key => (PROG[key] ? PROG[key].b : 0);
-function totalStars() { return ITEMS.reduce((s, i) => s + starsOf(i.key), 0); }
+const curItems = () => (TOPIC === 'k' ? KITEMS : ITEMS);
+function totalStars(list = curItems()) { return list.reduce((s, i) => s + starsOf(i.key), 0); }
 function updateStars() {
-  const n = totalStars(), max = ITEMS.length * 3;
+  const n = totalStars(), max = curItems().length * 3;
   $('#starCount').textContent = n + '/' + max;
   $('#starBar').style.width = (100 * n / max) + '%';
 }
@@ -225,6 +226,7 @@ function initMapInput() {
       return;
     }
     if (e.pointerType === 'mouse') {
+      if (MS.onMove) MS.onMove(svgPoint(e.clientX, e.clientY));
       const t = hitAt(e.clientX, e.clientY); const key = t ? regionKey(t) : null;
       const txt = MS.explore ? tipText(key) : '';
       if (MS.explore) setHover(key); else setHover(null);
@@ -240,6 +242,7 @@ function initMapInput() {
     if (start && !moved && ptrs.size === 0) {
       const t = hitAt(e.clientX, e.clientY);
       if (t && MS.explore && e.pointerType !== 'mouse') { const txt = tipText(regionKey(t)); if (txt) { const r = wrap.getBoundingClientRect(); tip.innerHTML = txt; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.classList.add('on'); clearTimeout(tip._t); tip._t = setTimeout(() => tip.classList.remove('on'), 1600); } }
+      MS.lastPt = svgPoint(e.clientX, e.clientY);
       if (t && MS.onPick) MS.onPick(t, t._k, regionKey(t));
     }
     if (ptrs.size === 0) start = null;

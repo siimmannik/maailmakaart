@@ -182,6 +182,7 @@ function addNext(g) {
 }
 function cheer(pct) { return pct === 100 ? 'Suurepärane! Kõik esimese korraga õiged.' : pct >= 80 ? 'Väga hea!' : pct >= 50 ? 'Hea algus! Harjuta veel natuke.' : 'Harjutamine teeb meistriks – proovi uuesti!'; }
 function qLabel(q) {
+  if (q.label) return q.label;
   if (q.kind === 'terms') return `Mis on „${q.term[0]}“? → ${TERM_LABEL[q.term[1]]}`;
   if (q.kind === 'neighbors') return q.text.replace(/<[^>]+>/g, '') + ' → ' + q.answer.map(nm).join(', ');
   if (q.kind === 'order') return `Suuruse järjekord: ${ofType(q.set).slice().sort((a, b) => b.area - a.area).map(i => i.name).join(', ')}`;
@@ -192,7 +193,7 @@ function finishQuiz(g) {
   const pct = Math.round(100 * g.first / g.total);
   if (g.id) saveBest(g.id, pct);
   if (g.onDone) return g.onDone(g, pct);
-  MS.onPick = null; resetMapState(MS.layer); MS.labels = true; paint(); hint('');
+  MS.onPick = null; kClear(); resetMapState(MS.layer); MS.labels = true; if (TOPIC === 'k') { MS.neutral = true; MS.labels = false; MS.lines = false; } paint(); hint('');
   if (pct >= 80) { Snd.play('win'); confetti(); }
   panel().innerHTML = `<div class="result"><div class="eyebrow">${esc(g.title)}</div><div class="grade">${pct}%</div><h2>${cheer(pct)}</h2>
     <p class="muted" style="margin:0">${g.mistakes != null ? 'Vigu: ' + g.mistakes : 'Esimese korraga õigeid: ' + g.first + ' / ' + g.total}</p>

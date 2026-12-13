@@ -199,7 +199,7 @@ function renderProgress() {
   $('#reset').onclick = () => {
     $('#rs').innerHTML = '<div class="confirm"><span>Kas kustutada kõik tähed ja tulemused?</span><button class="btn sm" id="yes" style="background:var(--bad);color:#fff">Jah, kustuta</button><button class="btn ghost sm" id="no">Ei</button></div>';
     $('#no').onclick = renderProgress;
-    $('#yes').onclick = () => { for (const k of Object.keys(PROG)) delete PROG[k]; for (const k of Object.keys(BEST)) delete BEST[k]; store.set('progress', PROG); store.set('best', BEST); store.set('tests', []); BOOKSTATE = {}; store.set('book', {}); updateStars(); renderProgress(); };
+    $('#yes').onclick = () => { for (const k of Object.keys(PROG)) delete PROG[k]; for (const k of Object.keys(BEST)) delete BEST[k]; store.set('progress', PROG); store.set('best', BEST); store.set('tests', []); store.set('tests2', []); BOOKSTATE = {}; store.set('book', {}); BOOK2S = {}; store.set('book2', {}); updateStars(); renderProgress(); };
   };
 }
 
@@ -208,11 +208,13 @@ function init() {
   buildMap(); initMapInput(); setVB(0, 0, MD.w); updateStars(); soundIcon();
   $('#soundBtn').onclick = () => { Snd.on = !Snd.on; store.set('sound', Snd.on); soundIcon(); Snd.play('tap'); };
   for (const b of $$('.tab')) b.onclick = () => setTab(b.dataset.tab);
+  for (const b of $$('#topicSeg button')) b.onclick = () => { if (b.dataset.topic !== TOPIC) { Snd.play('tap'); setTopic(b.dataset.topic); } };
   for (const b of $$('#layerSeg button')) b.onclick = () => switchLayer(b.dataset.layer);
   $('#tLabels').onclick = () => { MS.labels = !MS.labels; store.set('labels', MS.labels); $('#tLabels').setAttribute('aria-pressed', String(MS.labels)); drawLabels(); };
   $('#tLines').onclick = () => { MS.lines = !MS.lines; store.set('lines', MS.lines); $('#tLines').setAttribute('aria-pressed', String(MS.lines)); paint(); };
   const h = location.hash.slice(1);
-  setTab(['avasta', 'harjuta', 'opik', 'test', 'edu'].includes(h) ? h : store.get('tab', 'avasta'));
+  TAB = ['avasta', 'harjuta', 'opik', 'test', 'edu'].includes(h) ? h : store.get('tab', 'avasta');
+  setTopic(h === 'koordinaadid' ? 'k' : TOPIC);
   if (window.claude && typeof window.claude.use === 'function') {
     window.claude.use('sample').then(s => { if (s) { SAMPLE = s; document.body.classList.add('has-ai'); } }).catch(() => {});
   }

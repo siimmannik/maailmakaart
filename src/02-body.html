@@ -7,13 +7,17 @@
         <ellipse cx="22" cy="22" rx="9" ry="20" fill="none" stroke="var(--ink)" stroke-width="1.3" opacity=".55"/>
         <path d="M2 22h40" stroke="var(--ink)" stroke-width="1.3" opacity=".55"/>
       </svg>
-      <div><h1>Mandrid, ookeanid ja maailmajaod</h1><p>Harjutusatlas · geograafia õpik lk 11</p></div>
+      <div><h1 id="appTitle">Mandrid, ookeanid ja maailmajaod</h1><p id="appSub">Harjutusatlas · geograafia õpik lk 11</p></div>
     </div>
-    <div class="starbox" title="Kogutud tähed: iga manner, maailmajagu ja ookean annab kuni 3 tähte">
+    <div class="starbox" id="starBox" title="Kogutud tähed: iga manner, maailmajagu ja ookean annab kuni 3 tähte">
       <span class="stars" aria-hidden="true">★</span><b id="starCount">0/51</b><span class="bar"><i id="starBar"></i></span>
     </div>
     <button class="iconbtn" id="soundBtn" aria-pressed="true" title="Heli sisse/välja" aria-label="Heli"></button>
   </header>
+  <div class="topics" id="topicSeg" role="group" aria-label="Teema">
+    <button class="topic" data-topic="m" aria-pressed="true"><span>1. teema</span>Mandrid ja ookeanid</button>
+    <button class="topic" data-topic="k" aria-pressed="false"><span>2. teema</span>Koordinaadid ja digikaardid</button>
+  </div>
   <nav class="tabs" role="tablist" aria-label="Režiimid">
     <button class="tab" role="tab" data-tab="avasta" aria-selected="true">Avasta</button>
     <button class="tab" role="tab" data-tab="harjuta" aria-selected="false">Harjuta</button>

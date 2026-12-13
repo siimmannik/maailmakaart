@@ -1,5 +1,5 @@
 /* ---------- Kest: vahelehed ja tööriistad ---------- */
-let TAB = 'avasta', SEL = null, SAMPLE = null;
+let TAB = 'avasta', SEL = null, SAMPLE = null, TOPIC = store.get('topic', 'm') === 'k' ? 'k' : 'm';
 const panel = () => $('#panel');
 function setTools({ layers = false, labels = false } = {}) {
   $('#layerSeg').hidden = !layers; $('#tgl').hidden = !labels;
@@ -7,10 +7,19 @@ function setTools({ layers = false, labels = false } = {}) {
 }
 function stopGame() { if (window.G && G.timer) clearTimeout(G.timer); window.G = null; }
 function setTab(t) {
-  stopGame(); TAB = t; store.set('tab', t);
+  stopGame(); TAB = t; store.set('tab', t); kClear(); MS.onMove = null;
+  if (TOPIC === 'm') MS.lines = store.get('lines', true);
   for (const b of $$('.tab')) b.setAttribute('aria-selected', String(b.dataset.tab === t));
-  MS.explore = t === 'avasta'; setHover(null); $('#tip').classList.remove('on');
-  ({ avasta: renderExplore, harjuta: renderPractice, opik: renderBook, test: renderTest, edu: renderProgress })[t]();
+  MS.explore = t === 'avasta' && TOPIC === 'm'; setHover(null); $('#tip').classList.remove('on');
+  (TOPIC === 'k' ? { avasta: kExplore, harjuta: kPractice, opik: kBook, test: kTest, edu: kProgress } : { avasta: renderExplore, harjuta: renderPractice, opik: renderBook, test: renderTest, edu: renderProgress })[t]();
+}
+function setTopic(tp) {
+  TOPIC = tp; store.set('topic', tp); SEL = null;
+  for (const b of $$('#topicSeg button')) b.setAttribute('aria-pressed', String(b.dataset.topic === tp));
+  $('#appTitle').textContent = tp === 'k' ? 'Koordinaadid ja digikaardid' : 'Mandrid, ookeanid ja maailmajaod';
+  $('#appSub').textContent = tp === 'k' ? 'Harjutusatlas · geograafia õpik lk 30–37' : 'Harjutusatlas · geograafia õpik lk 11';
+  $('#starBox').title = tp === 'k' ? 'Kogutud tähed: iga oskus annab kuni 3 tähte' : 'Kogutud tähed: iga manner, maailmajagu ja ookean annab kuni 3 tähte';
+  updateStars(); setTab(TAB);
 }
 function chip(key, extra = '') {
   return `<button class="chip" data-go="${key}"><span class="dot" style="background:${colorOf(key)}"></span>${esc(nm(key))}${extra}</button>`;
